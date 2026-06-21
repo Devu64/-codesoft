@@ -1,0 +1,164 @@
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f4f6f9;
+}
+
+/* Header */
+
+header{
+    background:#1f2937;
+    color:white;
+    text-align:center;
+    padding:50px 20px;
+}
+
+header h1{
+    margin:0;
+    font-size:40px;
+}
+
+/* Navigation */
+
+nav{
+    background:white;
+    padding:20px;
+    position:sticky;
+    top:0;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav ul{
+    display:flex;
+    justify-content:center;
+    gap:35px;
+    list-style:none;
+    padding:0;
+    margin:0;
+}
+
+nav a{
+    text-decoration:none;
+    color:#555;
+    font-weight:bold;
+}
+
+nav a:hover{
+    color:#2563eb;
+}
+
+/* Sections */
+
+section{
+    padding:50px;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:#1f2937;
+}
+
+/* About */
+
+.about{
+    display:flex;
+    align-items:center;
+    gap:40px;
+}
+
+.about img{
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    object-fit:cover;
+    border:5px solid #514c51;
+}
+
+/* Cards */
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* Skills */
+
+.skills-container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+    justify-content:center;
+}
+
+.skill{
+    background:#2563eb;
+    color:white;
+    padding:10px 20px;
+    border-radius:20px;
+}
+
+/* Projects */
+
+.project{
+    background:white;
+    padding:25px;
+    margin-bottom:20px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* Resume */
+
+.btn{
+    display:inline-block;
+    background:#2563eb;
+    color:white;
+    padding:12px 25px;
+    text-decoration:none;
+    border-radius:5px;
+}
+
+#resume{
+    text-align:center;
+}
+
+/* Contact */
+
+#contact{
+    text-align:center;
+}
+
+/* Footer */
+
+footer{
+    background:#1f2937;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+/* Mobile */
+
+@media(max-width:768px){
+
+    .about{
+        flex-direction:column;
+        text-align:center;
+    }
+
+    nav ul{
+        flex-wrap:wrap;
+        gap:15px;
+    }
+
+    section{
+        padding:25px;
+    }
+}
