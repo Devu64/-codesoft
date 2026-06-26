@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuizForge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  :root {
+    --bg: #0F0E17;
+    --surface: #1A1928;
+    --surface2: #232236;
+    --accent: #7C6FCD;
+    --accent2: #C084FC;
+    --neon: #A78BFA;
+    --success: #34D399;
+    --danger: #F87171;
+    --warning: #FBBF24;
+    --text: #EAE8F4;
+    --muted: #8A87A8;
+    --border: #2E2C45;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15,14,23,0.95);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--neon), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+
+  .nav-user {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124,111,205,0.4); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface); color: var(--text); border-color: var(--accent); }
+
+  .btn-danger {
+    background: rgba(248,113,113,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.25);
+  }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); }
+
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #34D399);
+    color: #fff;
+  }
+  .btn-success:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(52,211,153,0.3); }
+
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+  /* PAGE */
+  .page { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 64px 20px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 300px;
+    background: radial-gradient(ellipse, rgba(124,111,205,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    padding: 4px 14px;
+    border: 1px solid rgba(192,132,252,0.3);
+    border-radius: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--neon), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 480px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover { border-color: var(--accent); }
+
+  .quiz-card {
+    cursor: pointer;
+  }
+
+  .quiz-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+  .quiz-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+
+  .quiz-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(124,111,205,0.15);
+    color: var(--neon);
+    border: 1px solid rgba(124,111,205,0.25);
+    white-space: nowrap;
+  }
+
+  .quiz-card p { color: var(--muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+
+  .quiz-card-footer { display: flex; justify-content: space-between; align-items: center; }
+
+  .quiz-meta { font-size: 12px; color: var(--muted); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  input[type="text"], input[type="password"], input[type="email"], textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus { border-color: var(--accent); }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* QUIZ BUILDER */
+  .question-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .question-block .q-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    transition: border-color 0.15s;
+  }
+
+  .option-row.correct { border-color: var(--success); background: rgba(52,211,153,0.06); }
+
+  .option-row input[type="text"] { background: transparent; border: none; padding: 0; font-size: 13px; }
+
+  .option-row input[type="radio"] { accent-color: var(--success); cursor: pointer; }
+
+  .option-label { font-size: 12px; color: var(--muted); font-weight: 600; min-width: 16px; }
+
+  /* TAKING QUIZ */
+  .quiz-progress { margin-bottom: 28px; }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.3s;
+  }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 24px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); }
+  .option-btn.selected { border-color: var(--accent); background: rgba(124,111,205,0.1); }
+  .option-btn.correct { border-color: var(--success); background: rgba(52,211,153,0.1); }
+  .option-btn.wrong { border-color: var(--danger); background: rgba(248,113,113,0.08); }
+
+  .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .option-btn.selected .opt-letter { background: var(--accent); color: #fff; }
+  .option-btn.correct .opt-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong .opt-letter { background: var(--danger); color: #fff; }
+
+  /* RESULTS */
+  .score-ring {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: relative;
+    background: conic-gradient(var(--accent) var(--pct, 0%), var(--surface2) 0%);
+  }
+
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+
+  .score-inner { position: relative; z-index: 1; text-align: center; }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+  }
+
+  .score-label { font-size: 11px; color: var(--muted); }
+
+  .result-summary { text-align: center; margin-bottom: 32px; }
+
+  .result-summary h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .result-summary p { color: var(--muted); }
+
+  .answer-review { margin-top: 8px; }
+
+  .answer-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+
+  .answer-item.correct-ans { border-left: 3px solid var(--success); }
+  .answer-item.wrong-ans { border-left: 3px solid var(--danger); }
+
+  .answer-item .q-text { font-weight: 500; margin-bottom: 8px; font-size: 14px; }
+
+  .answer-detail { font-size: 13px; }
+  .your-ans { color: var(--muted); }
+  .correct-label { color: var(--success); }
+  .wrong-label { color: var(--danger); }
+
+  /* AUTH */
+  .auth-card {
+    max-width: 380px;
+    margin: 60px auto;
+  }
+
+  .auth-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .auth-card .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .auth-toggle { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
+  .auth-toggle button { background: none; border: none; color: var(--accent2); cursor: pointer; font-size: 13px; font-weight: 600; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+
+  .tab {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    background: none;
+    border-top: none; border-left: none; border-right: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab.active { color: var(--text); border-bottom-color: var(--accent2); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    z-index: 999;
+    animation: slideUp 0.25s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.error { border-left: 3px solid var(--danger); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h3 { color: var(--text); font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    nav { padding: 12px 16px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+    .hero-actions { flex-direction: column; align-items: center; }
+  }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ===== STATE =====
+let state = {
+  screen: 'home', // home | auth | browse | create | take | results
+  user: null,
+  users: [{id:1, username:'demo', password:'demo123', email:'demo@quiz.com'}],
+  quizzes: [
+    {
+      id: 1,
+      title: 'World Geography',
+      description: 'Test your knowledge of world capitals and countries',
+      author: 'demo',
+      questions: [
+        { text: 'What is the capital of Japan?', options: ['Seoul','Beijing','Tokyo','Bangkok'], correct: 2 },
+        { text: 'Which is the largest continent by area?', options: ['Africa','Asia','Europe','South America'], correct: 1 },
+        { text: 'What country has the longest coastline?', options: ['USA','Russia','Australia','Canada'], correct: 3 },
+      ]
+    },
+    {
+      id: 2,
+      title: 'Basic Science',
+      description: 'Fundamental questions about physics, biology, and chemistry',
+      author: 'demo',
+      questions: [
+        { text: 'What is the chemical symbol for Gold?', options: ['Go','Gd','Au','Ag'], correct: 2 },
+        { text: 'How many chromosomes do humans have?', options: ['23','44','46','48'], correct: 2 },
+        { text: 'What is the speed of light (approx)?', options: ['300,000 km/s','150,000 km/s','500,000 km/s','250,000 km/s'], correct: 0 },
+        { text: 'What force keeps planets in orbit around the sun?', options: ['Magnetism','Nuclear Force','Gravity','Friction'], correct: 2 },
+      ]
+    }
+  ],
+  nextQuizId: 3,
+  nextUserId: 2,
+  activeQuiz: null,
+  currentQ: 0,
+  answers: [],
+  // Create form state
+  newQuiz: { title: '', description: '', questions: [{ text: '', options: ['','','',''], correct: 0 }] },
+  authMode: 'login',
+  authForm: { username: '', password: '', email: '' },
+  toast: null,
+  toastTimer: null,
+};
+
+// ===== HELPERS =====
+function showToast(msg, type='success') {
+  if (state.toastTimer) clearTimeout(state.toastTimer);
+  state.toast = { msg, type };
+  render();
+  state.toastTimer = setTimeout(() => { state.toast = null; render(); }, 3000);
+}
+
+function go(screen, extra={}) {
+  Object.assign(state, extra);
+  state.screen = screen;
+  window.scrollTo(0,0);
+  render();
+}
+
+function scoreLabel(pct) {
+  if (pct === 100) return '🏆 Perfect score!';
+  if (pct >= 80) return '🎉 Great job!';
+  if (pct >= 60) return '👍 Nice effort!';
+  if (pct >= 40) return '📚 Keep studying!';
+  return '💪 Keep practicing!';
+}
+
+// ===== RENDER =====
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  const nav = document.createElement('div');
+  nav.innerHTML = renderNav();
+  app.appendChild(nav.firstElementChild);
+
+  const main = document.createElement('main');
+  if (state.screen === 'home') main.innerHTML = renderHome();
+  else if (state.screen === 'auth') main.innerHTML = renderAuth();
+  else if (state.screen === 'browse') main.innerHTML = renderBrowse();
+  else if (state.screen === 'create') main.innerHTML = renderCreate();
+  else if (state.screen === 'take') main.innerHTML = renderTake();
+  else if (state.screen === 'results') main.innerHTML = renderResults();
+  app.appendChild(main);
+
+  if (state.toast) {
+    const t = document.createElement('div');
+    t.className = `toast ${state.toast.type}`;
+    t.textContent = state.toast.msg;
+    app.appendChild(t);
+  }
+
+  attachEvents();
+}
+
+function renderNav() {
+  return `<nav>
+    <span class="logo" style="cursor:pointer" onclick="go('home')">QuizForge</span>
+    <div class="nav-right">
+      ${state.user ? `<span class="nav-user">👤 ${state.user.username}</span>` : ''}
+      ${state.screen !== 'browse' ? `<button class="btn btn-ghost btn-sm" onclick="go('browse')">Browse Quizzes</button>` : ''}
+      ${state.user && state.screen !== 'create' ? `<button class="btn btn-primary btn-sm" onclick="go('create', {newQuiz:{title:'',description:'',questions:[{text:'',options:['','','',''],correct:0}]}})">+ Create Quiz</button>` : ''}
+      ${!state.user ? `<button class="btn btn-primary btn-sm" onclick="go('auth',{authMode:'login',authForm:{username:'',password:'',email:''}})">Sign In</button>` : `<button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>`}
+    </div>
+  </nav>`;
+}
+
+function renderHome() {
+  const recent = state.quizzes.slice(-3).reverse();
+  return `<div class="hero">
+    <span class="hero-eyebrow">Quiz Creation Platform</span>
+    <h1>Build quizzes.<br><span class="highlight">Test knowledge.</span></h1>
+    <p>Create interactive quizzes in minutes, share them with anyone, and track results in real time.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="go('create', {newQuiz:{title:'',description:'',questions:[{text:'',options:['','','',''],correct:0}]}})">Create a Quiz</button>
+      <button class="btn btn-ghost" onclick="go('browse')">Browse Quizzes →</button>
+    </div>
+  </div>
+  <div class="page" style="padding-top:0">
+    <div class="section-header">
+      <h2>Recent Quizzes</h2>
+      <button class="btn btn-ghost btn-sm" onclick="go('browse')">See all</button>
+    </div>
+    <div class="quiz-grid">
+      ${recent.map(q => renderQuizCard(q)).join('')}
+    </div>
+  </div>`;
+}
+
+function renderQuizCard(q) {
+  return `<div class="card quiz-card" onclick="startQuiz(${q.id})">
+    <div class="quiz-card-header">
+      <h3>${q.title}</h3>
+      <span class="badge">${q.questions.length}Q</span>
+    </div>
+    <p>${q.description || 'No description'}</p>
+    <div class="quiz-card-footer">
+      <span class="quiz-meta">by ${q.author}</span>
+      <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();startQuiz(${q.id})">Take Quiz →</button>
+    </div>
+  </div>`;
+}
+
+function renderBrowse() {
+  return `<div class="page">
+    <div class="section-header">
+      <h2>All Quizzes</h2>
+      <span class="quiz-meta">${state.quizzes.length} available</span>
+    </div>
+    ${state.quizzes.length === 0 ? `<div class="empty"><div class="empty-icon">📭</div><h3>No quizzes yet</h3><p>Be the first to create one!</p></div>` : `<div class="quiz-grid">${state.quizzes.map(q => renderQuizCard(q)).join('')}</div>`}
+  </div>`;
+}
+
+function renderAuth() {
+  const isLogin = state.authMode === 'login';
+  return `<div class="page">
+    <div class="card auth-card">
+      <h2>${isLogin ? 'Welcome back' : 'Join QuizForge'}</h2>
+      <p class="subtitle">${isLogin ? 'Sign in to create and track quizzes' : 'Create an account to get started'}</p>
+      ${!isLogin ? `<div class="form-group"><label>Username</label><input type="text" id="auth-username" placeholder="Choose a username" value="${state.authForm.username}" /></div>` : ''}
+      ${!isLogin ? `<div class="form-group"><label>Email</label><input type="email" id="auth-email" placeholder="your@email.com" value="${state.authForm.email}" /></div>` : `<div class="form-group"><label>Username</label><input type="text" id="auth-username" placeholder="Your username" value="${state.authForm.username}" /></div>`}
+      <div class="form-group"><label>Password</label><input type="password" id="auth-password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="handleAuth()">${isLogin ? 'Sign In' : 'Create Account'}</button>
+      <div class="auth-toggle">
+        ${isLogin ? `No account? <button onclick="go('auth',{authMode:'register',authForm:{username:'',password:'',email:''}})">Register</button>` : `Have an account? <button onclick="go('auth',{authMode:'login',authForm:{username:'',password:'',email:''}})">Sign In</button>`}
+      </div>
+      <hr class="divider" />
+      <p style="font-size:13px;color:var(--muted);text-align:center">Demo: username <strong>demo</strong> / password <strong>demo123</strong></p>
+    </div>
+  </div>`;
+}
+
+function renderCreate() {
+  const nq = state.newQuiz;
+  return `<div class="page">
+    <div class="section-header">
+      <h2>Create Quiz</h2>
+      <button class="btn btn-ghost btn-sm" onclick="go('browse')">Cancel</button>
+    </div>
+    ${!state.user ? `<div class="card" style="margin-bottom:20px;border-color:var(--warning);background:rgba(251,191,36,0.06)">
+      <p style="color:var(--warning);font-size:14px">⚠️ Sign in to save your quiz. <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="go('auth',{authMode:'login',authForm:{username:'',password:'',email:''}})">Sign In</button></p>
+    </div>` : ''}
+    <div class="card" style="margin-bottom:20px">
+      <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px">Quiz Details</h3>
+      <div class="form-group"><label>Quiz Title</label><input type="text" id="quiz-title" placeholder="e.g. World Geography Trivia" value="${nq.title}" /></div>
+      <div class="form-group"><label>Description</label><textarea id="quiz-desc" placeholder="What's this quiz about?">${nq.description}</textarea></div>
+    </div>
+    <div id="questions-container">
+      ${nq.questions.map((q, qi) => renderQuestionBlock(q, qi)).join('')}
+    </div>
+    <button class="btn btn-ghost" style="width:100%;margin-bottom:20px" onclick="addQuestion()">+ Add Question</button>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="go('browse')">Cancel</button>
+      <button class="btn btn-success" onclick="saveQuiz()">Publish Quiz →</button>
+    </div>
+  </div>`;
+}
+
+function renderQuestionBlock(q, qi) {
+  const letters = ['A','B','C','D'];
+  return `<div class="question-block" id="qblock-${qi}">
+    <div class="q-number">Question ${qi+1} ${state.newQuiz.questions.length > 1 ? `<button class="btn btn-danger btn-sm" style="float:right" onclick="removeQuestion(${qi})">Remove</button>` : ''}</div>
+    <div class="form-group">
+      <input type="text" placeholder="Enter your question" value="${q.text}" oninput="updateQ(${qi},'text',this.value)" />
+    </div>
+    <label style="margin-top:4px">Answer Options <span style="color:var(--success);font-size:11px">(● = correct answer)</span></label>
+    <div class="options-grid">
+      ${q.options.map((opt, oi) => `
+        <div class="option-row ${q.correct===oi?'correct':''}">
+          <input type="radio" name="correct-${qi}" ${q.correct===oi?'checked':''} onchange="updateQ(${qi},'correct',${oi})" title="Mark as correct" />
+          <span class="option-label">${letters[oi]}</span>
+          <input type="text" placeholder="Option ${letters[oi]}" value="${opt}" oninput="updateOpt(${qi},${oi},this.value)" />
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function renderTake() {
+  const quiz = state.activeQuiz;
+  const q = quiz.questions[state.currentQ];
+  const total = quiz.questions.length;
+  const pct = (state.currentQ / total * 100).toFixed(0);
+  const answered = state.answers[state.currentQ];
+  const letters = ['A','B','C','D'];
+
+  return `<div class="page" style="max-width:680px">
+    <div style="margin-bottom:16px"><button class="btn btn-ghost btn-sm" onclick="go('browse')">← Back</button></div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px">${quiz.title}</h2>
+    <div class="quiz-progress">
+      <div class="progress-label"><span>Question ${state.currentQ+1} of ${total}</span><span>${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="question-text">${q.text}</div>
+    ${q.options.map((opt, oi) => {
+      let cls = 'option-btn';
+      if (answered !== undefined) {
+        if (oi === q.correct) cls += ' correct';
+        else if (oi === answered && oi !== q.correct) cls += ' wrong';
+      } else if (answered === oi) {
+        cls += ' selected';
+      }
+      return `<button class="${cls}" onclick="selectAnswer(${oi})" ${answered!==undefined?'disabled':''}>
+        <span class="opt-letter">${letters[oi]}</span> ${opt}
+      </button>`;
+    }).join('')}
+    ${answered !== undefined ? `
+      <div style="margin-top:16px;display:flex;justify-content:${state.currentQ < total-1 ? 'space-between' : 'flex-end'};align-items:center">
+        ${answered === q.correct ? `<span style="color:var(--success);font-weight:600">✓ Correct!</span>` : `<span style="color:var(--danger);font-weight:600">✗ Correct answer: ${q.options[q.correct]}</span>`}
+        ${state.currentQ < total-1 ? `<button class="btn btn-primary" onclick="nextQuestion()">Next →</button>` : `<button class="btn btn-success" onclick="showResults()">See Results →</button>`}
+      </div>
+    ` : ''}
+  </div>`;
+}
+
+function renderResults() {
+  const quiz = state.activeQuiz;
+  const total = quiz.questions.length;
+  const correct = state.answers.reduce((acc, a, i) => acc + (a === quiz.questions[i].correct ? 1 : 0), 0);
+  const pct = Math.round(correct/total*100);
+  const circumference = pct * 3.6;
+
+  return `<div class="page" style="max-width:640px">
+    <div class="result-summary">
+      <div class="score-ring" style="--pct:${circumference}deg">
+        <div class="score-inner">
+          <div class="score-number">${pct}<span style="font-size:18px">%</span></div>
+          <div class="score-label">${correct}/${total} correct</div>
+        </div>
+      </div>
+      <h2>${scoreLabel(pct)}</h2>
+      <p>${quiz.title}</p>
+    </div>
+    <div class="section-header">
+      <h2 style="font-size:18px">Answer Review</h2>
+      <button class="btn btn-primary btn-sm" onclick="go('browse')">Browse More</button>
+    </div>
+    <div class="answer-review">
+      ${quiz.questions.map((q, i) => {
+        const isCorrect = state.answers[i] === q.correct;
+        return `<div class="answer-item ${isCorrect?'correct-ans':'wrong-ans'}">
+          <div class="q-text">${i+1}. ${q.text}</div>
+          <div class="answer-detail">
+            ${isCorrect ? `<span class="correct-label">✓ ${q.options[q.correct]}</span>` :
+              `<span class="wrong-label">✗ You answered: ${q.options[state.answers[i]] ?? 'Skipped'}</span> &nbsp;·&nbsp; <span class="correct-label">Correct: ${q.options[q.correct]}</span>`
+            }
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:center">
+      <button class="btn btn-ghost" onclick="startQuiz(${quiz.id})">Retake Quiz</button>
+      <button class="btn btn-primary" onclick="go('browse')">Browse Quizzes</button>
+    </div>
+  </div>`;
+}
+
+// ===== EVENT ACTIONS =====
+function attachEvents() {}
+
+function startQuiz(id) {
+  const quiz = state.quizzes.find(q => q.id === id);
+  if (!quiz) return;
+  state.activeQuiz = quiz;
+  state.currentQ = 0;
+  state.answers = [];
+  go('take');
+}
+
+function selectAnswer(oi) {
+  if (state.answers[state.currentQ] !== undefined) return;
+  state.answers[state.currentQ] = oi;
+  render();
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  render();
+}
+
+function showResults() {
+  go('results');
+}
+
+function addQuestion() {
+  const title = document.getElementById('quiz-title')?.value || '';
+  const desc = document.getElementById('quiz-desc')?.value || '';
+  state.newQuiz.title = title;
+  state.newQuiz.description = desc;
+  // Save current inputs
+  saveCurrentInputs();
+  state.newQuiz.questions.push({ text: '', options: ['','','',''], correct: 0 });
+  go('create');
+}
+
+function removeQuestion(qi) {
+  saveCurrentInputs();
+  state.newQuiz.questions.splice(qi, 1);
+  go('create');
+}
+
+function updateQ(qi, key, val) {
+  state.newQuiz.questions[qi][key] = val;
+}
+
+function updateOpt(qi, oi, val) {
+  state.newQuiz.questions[qi].options[oi] = val;
+}
+
+function saveCurrentInputs() {
+  const title = document.getElementById('quiz-title')?.value;
+  const desc = document.getElementById('quiz-desc')?.value;
+  if (title !== undefined) state.newQuiz.title = title;
+  if (desc !== undefined) state.newQuiz.description = desc;
+  // Read question inputs
+  state.newQuiz.questions.forEach((q, qi) => {
+    const qInput = document.querySelector(`#qblock-${qi} input[type="text"]`);
+    if (qInput) q.text = qInput.value;
+    const optInputs = document.querySelectorAll(`#qblock-${qi} .option-row input[type="text"]`);
+    optInputs.forEach((inp, oi) => { q.options[oi] = inp.value; });
+    const radios = document.querySelectorAll(`#qblock-${qi} input[type="radio"]`);
+    radios.forEach((r, ri) => { if (r.checked) q.correct = ri; });
+  });
+}
+
+function saveQuiz() {
+  saveCurrentInputs();
+  const nq = state.newQuiz;
+  if (!nq.title.trim()) { showToast('Please add a quiz title.', 'error'); return; }
+  if (nq.questions.length === 0) { showToast('Add at least one question.', 'error'); return; }
+  for (let i = 0; i < nq.questions.length; i++) {
+    const q = nq.questions[i];
+    if (!q.text.trim()) { showToast(`Question ${i+1} needs text.`, 'error'); return; }
+    if (q.options.some(o => !o.trim())) { showToast(`Fill all options for Question ${i+1}.`, 'error'); return; }
+  }
+  const quiz = {
+    id: state.nextQuizId++,
+    title: nq.title,
+    description: nq.description,
+    author: state.user?.username || 'anonymous',
+    questions: JSON.parse(JSON.stringify(nq.questions))
+  };
+  state.quizzes.push(quiz);
+  showToast('Quiz published! 🎉');
+  go('browse');
+}
+
+function handleAuth() {
+  const username = document.getElementById('auth-username')?.value.trim();
+  const password = document.getElementById('auth-password')?.value;
+  const email = document.getElementById('auth-email')?.value.trim();
+
+  if (!username || !password) { showToast('Fill in all fields.', 'error'); return; }
+
+  if (state.authMode === 'login') {
+    const user = state.users.find(u => u.username === username && u.password === password);
+    if (!user) { showToast('Wrong username or password.', 'error'); return; }
+    state.user = user;
+    showToast(`Welcome back, ${user.username}! 👋`);
+    go('home');
+  } else {
+    if (state.users.find(u => u.username === username)) { showToast('Username taken.', 'error'); return; }
+    const newUser = { id: state.nextUserId++, username, password, email };
+    state.users.push(newUser);
+    state.user = newUser;
+    showToast(`Account created! Welcome, ${username} 🎉`);
+    go('home');
+  }
+}
+
+function logout() {
+  state.user = null;
+  showToast('Signed out.');
+  go('home');
+}
+
+// ===== INIT =====
+render();
+</script>
+</body>
+</html>
